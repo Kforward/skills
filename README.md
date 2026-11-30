@@ -18,6 +18,8 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/implement-c
 
 安装后可用 `$implement-change`、`$diagnose-failure` 或 `$review-change` 显式调用。
 
+遇到长构建或测试输出时，`diagnose-failure` 可按需使用[本地日志捕获](skills/diagnose-failure/references/large-output.md)。原始输出留在临时文件，工具只返回退出码和有限的失败片段。
+
 ## 随项目使用
 
 [下载 ZIP](https://github.com/Kforward/skills/archive/refs/heads/main.zip) 后，将 `skills/` 下需要的技能目录复制到目标仓库的 `.agents/skills/`。
