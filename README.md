@@ -8,17 +8,17 @@
 | [`implement-change`](skills/implement-change/SKILL.md) | 技术方案、业务逻辑和组件变更。查找可复用实现，按现有结构放置代码 |
 | [`diagnose-failure`](skills/diagnose-failure/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`review-change`](skills/review-change/SKILL.md) | 审查工作区差异、提交或 PR |
-| [`maintain-module-guides`](skills/maintain-module-guides/SKILL.md) | 给新增、改动或实际复用的组件、工具和业务模块维护 Agent 说明 |
+| [`mdoc`](skills/mdoc/SKILL.md) | 随变更维护 Agent 说明，或按需扫描既有项目并建档 |
 
 ## 在 Codex 中安装
 
 在 Codex 中发送以下消息，一次安装五份技能。
 
 ```text
-$skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow、skills/implement-change、skills/diagnose-failure、skills/review-change 和 skills/maintain-module-guides。
+$skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow、skills/implement-change、skills/diagnose-failure、skills/review-change 和 skills/mdoc。
 ```
 
-安装后可用 `$trace-flow`、`$implement-change`、`$diagnose-failure`、`$review-change` 或 `$maintain-module-guides` 显式调用。
+安装后可用 `$trace-flow`、`$implement-change`、`$diagnose-failure`、`$review-change` 或 `$mdoc` 显式调用。升级时将项目指令中的 `maintain-module-guides` 改为 `mdoc`。
 
 遇到长构建或测试输出时，`diagnose-failure` 可按需使用[本地日志捕获](skills/diagnose-failure/references/large-output.md)。原始输出留在临时文件，工具只返回退出码和有限的失败片段。
 
@@ -32,5 +32,17 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow�
 
 ```markdown
 - 业务变更使用 `implement-change`，新增文件沿用同职责代码的目录和依赖约定。
-- 交付前使用 `maintain-module-guides`，核对新增、改动和实际复用模块的说明。
+- 交付前使用 `mdoc`，核对新增、改动和实际复用模块的说明。
 ```
+
+### 扫描既有项目（可选）
+
+在目标项目的 Codex 聊天中使用以下指令。
+
+| 指令 | 作用 |
+| --- | --- |
+| `$mdoc` | 维护本次涉及的模块 |
+| `$mdoc s` | 扫描当前项目并生成或完善说明 |
+| `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
+| `$mdoc p` | 只盘点当前项目的说明缺口 |
+| `$mdoc p src/services` | 只盘点指定目录的说明缺口 |
