@@ -21,6 +21,14 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace、ski
 
 升级时同步更新项目指令中的旧名称。`trace-flow` → `trace`，`implement-change` → `impl`，`diagnose-failure` → `debug`，`review-change` → `review`，`maintain-module-guides` → `mdoc`。
 
+### 首装并初始化项目（可选）
+
+在目标项目打开 Codex，选择一条请求同时完成安装和初始化。首装成功后，Agent 按[根级指令规范](skills/mdoc/references/root-agents.md)处理一次当前项目的 `AGENTS.md`。
+
+```text
+$skill-installer 安装 Kforward/skills 的 skills/mdoc，首装成功后执行一次 $mdoc a。
+```
+
 遇到长构建或测试输出时，`debug` 可按需使用[本地日志捕获](skills/debug/references/large-output.md)。原始输出留在临时文件，工具只返回退出码和有限的失败片段。
 
 ## 随项目使用
@@ -43,7 +51,7 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace、ski
 | 指令 | 作用 |
 | --- | --- |
 | `$mdoc` | 维护本次涉及的模块 |
-| `$mdoc a` | 创建或整理当前项目根目录的 `AGENTS.md` |
+| `$mdoc a` | 主动创建或整理当前项目根目录的 `AGENTS.md` |
 | `$mdoc s` | 扫描当前项目并生成或完善说明 |
 | `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
 | `$mdoc p` | 只盘点当前项目的说明缺口 |

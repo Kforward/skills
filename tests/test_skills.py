@@ -36,13 +36,20 @@ class SkillPackageTests(unittest.TestCase):
                 self.assertEqual(fields.get("name"), skill.name)
                 self.assertTrue(fields.get("description"), "Missing description")
 
-    def test_readme_installs_each_skill_once(self):
+    def test_readme_install_examples_match_skills(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         commands = [line for line in readme.splitlines() if line.startswith("$skill-installer ")]
-        self.assertEqual(len(commands), 1)
-        install_names = re.findall(r"\bskills/([a-z0-9-]+)", commands[0])
-        discovered = [path.parent.name for path in SKILLS.glob("*/SKILL.md")]
-        self.assertCountEqual(install_names, discovered)
+        discovered = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
+        scopes = []
+        for command in commands:
+            with self.subTest(command=command):
+                install_names = re.findall(r"\bskills/([a-z0-9-]+)", command)
+                scope = set(install_names)
+                self.assertTrue(scope)
+                self.assertEqual(len(install_names), len(scope))
+                self.assertLessEqual(scope, discovered)
+                scopes.append(scope)
+        self.assertIn(discovered, scopes, "Expected an example that installs the full package")
 
     def test_local_document_links_resolve(self):
         documents = [ROOT / "AGENTS.md", ROOT / "README.md", *SKILLS.rglob("*.md")]
