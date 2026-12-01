@@ -8,7 +8,7 @@
 | [`$impl`](skills/impl/SKILL.md) | 技术方案、业务逻辑和组件变更。查找可复用实现，按现有结构放置代码 |
 | [`$debug`](skills/debug/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`$review`](skills/review/SKILL.md) | 审查工作区差异、提交或 PR |
-| [`$mdoc`](skills/mdoc/SKILL.md) | 随变更维护 Agent 说明，或按需扫描既有项目并建档 |
+| [`$mdoc`](skills/mdoc/SKILL.md) | 维护模块说明、按需扫描项目或整理根目录 `AGENTS.md` |
 | [`$scheck`](skills/scheck/SKILL.md) | 主动调用，按最近或指定聊天核验和优化已有 Skills |
 
 ## 在 Codex 中安装
@@ -36,13 +36,14 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace、ski
 - 交付前使用 `mdoc`，核对新增、改动和实际复用模块的说明。
 ```
 
-### 扫描既有项目（可选）
+### 模块与项目说明
 
 在目标项目的 Codex 聊天中使用以下指令。
 
 | 指令 | 作用 |
 | --- | --- |
 | `$mdoc` | 维护本次涉及的模块 |
+| `$mdoc a` | 创建或整理当前项目根目录的 `AGENTS.md` |
 | `$mdoc s` | 扫描当前项目并生成或完善说明 |
 | `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
 | `$mdoc p` | 只盘点当前项目的说明缺口 |
