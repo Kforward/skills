@@ -1,5 +1,5 @@
 ---
-name: diagnose-failure
+name: debug
 description: 定位根因未明的复杂回归、间歇故障、跨层异常或 CI 失败。
 ---
 

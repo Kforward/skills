@@ -1,5 +1,5 @@
 ---
-name: trace-flow
+name: trace
 description: 用于只读梳理现有业务链路、核对共享调用范围，或比较多版本行为与字段取值规则。
 ---
 

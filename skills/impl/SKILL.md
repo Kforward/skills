@@ -1,5 +1,5 @@
 ---
-name: implement-change
+name: impl
 description: 用于技术方案、业务逻辑变更、组件新增或行为调整，以及共享契约或存量数据变更。
 ---
 

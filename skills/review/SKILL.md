@@ -1,5 +1,5 @@
 ---
-name: review-change
+name: review
 description: 审查工作区差异、提交或 PR，定位有证据的缺陷、回归及兼容性风险。
 ---
 
