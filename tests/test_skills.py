@@ -54,7 +54,7 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIn(discovered, scopes, "Expected an example that installs the full package")
 
     def test_local_document_links_resolve(self):
-        documents = [ROOT / "AGENTS.md", ROOT / "README.md", *SKILLS.rglob("*.md")]
+        documents = [ROOT / "AGENTS.md", ROOT / "README.md", *(ROOT / "docs").rglob("*.md"), *SKILLS.rglob("*.md")]
         for document in documents:
             source = document.read_text(encoding="utf-8")
             for link in LOCAL_LINK.findall(source):
@@ -137,9 +137,16 @@ class CaptureCommandTests(unittest.TestCase):
 class CompareRunsTests(unittest.TestCase):
     def compare(self, baseline, candidate, *options):
         with tempfile.TemporaryDirectory() as directory:
-            logs = [Path(directory) / "baseline.jsonl", Path(directory) / "candidate.jsonl"]
-            for path, events in zip(logs, (baseline, candidate)):
-                path.write_text("\n".join(json.dumps(event) for event in events), encoding="utf-8-sig")
+            logs = []
+            for name, record in (("baseline", baseline), ("candidate", candidate)):
+                if isinstance(record, dict):
+                    path = Path(directory) / f"{name}.json"
+                    text = json.dumps(record)
+                else:
+                    path = Path(directory) / f"{name}.jsonl"
+                    text = "\n".join(json.dumps(event) for event in record)
+                path.write_text(text, encoding="utf-8-sig")
+                logs.append(path)
             return subprocess.run(
                 [sys.executable, "-B", "-X", "utf8", str(COMPARE_SCRIPT), *map(str, logs), *options],
                 capture_output=True,
@@ -161,6 +168,17 @@ class CompareRunsTests(unittest.TestCase):
         self.assertIsNone(report["delta"]["cached_input_tokens"])
         self.assertEqual(report["delta"]["total_tokens"], -50)
         self.assertEqual(report["delta"]["elapsed_seconds"], -2.5)
+
+    def test_compares_portable_usage_summaries(self):
+        baseline = {"input_tokens": 160, "output_tokens": 40, "cached_input_tokens": 80}
+        candidate = {"input_tokens": 120, "output_tokens": 30, "cached_input_tokens": None}
+        result = self.compare(baseline, candidate)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["baseline"]["cached_input_tokens"], 80)
+        self.assertIsNone(report["candidate"]["cached_input_tokens"])
+        self.assertEqual(report["delta"]["total_tokens"], -50)
+        self.assertIsNone(report["delta"]["elapsed_seconds"])
 
     def test_rejects_runs_without_one_usable_completion(self):
         good = {"type": "turn.completed", "usage": {"input_tokens": 70, "output_tokens": 18}}

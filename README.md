@@ -1,15 +1,19 @@
 # 企业开发 Skills
 
-六份精简的 Agent Skills，覆盖现状追踪、技术方案与实施、复杂故障定位、变更审查、模块说明维护和技能复盘。按任务选用，后续阶段可以复用链路证据和验证结果。
+六份采用 Agent Skills 规范的开发技能，统一使用 `lk-` 前缀。按任务选用，后续阶段可以复用链路证据和验证结果。
 
 | 指令 | 适用场景 |
 | --- | --- |
-| [`$lk-trace`](skills/lk-trace/SKILL.md) | 只读追踪业务链路、共享调用与字段取值，按需对比历史分支和版本 |
-| [`$lk-impl`](skills/lk-impl/SKILL.md) | 技术方案、业务逻辑和组件变更。查找可复用实现，按现有结构放置代码 |
-| [`$lk-debug`](skills/lk-debug/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
-| [`$lk-review`](skills/lk-review/SKILL.md) | 审查工作区差异、提交或 PR |
-| [`$lk-mdoc`](skills/lk-mdoc/SKILL.md) | 维护模块说明，按需扫描项目、整理根 `AGENTS.md` 或记录版本 |
-| [`$lk-scheck`](skills/lk-scheck/SKILL.md) | 主动调用，复盘聊天或对照测试技能触发、验收和 Token 用量 |
+| [`lk-trace`](skills/lk-trace/SKILL.md) | 只读追踪业务链路、共享调用与字段取值，按需对比历史分支和版本 |
+| [`lk-impl`](skills/lk-impl/SKILL.md) | 技术方案、业务逻辑和组件变更。查找可复用实现，按现有结构放置代码 |
+| [`lk-debug`](skills/lk-debug/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
+| [`lk-review`](skills/lk-review/SKILL.md) | 审查工作区差异、提交或 PR |
+| [`lk-mdoc`](skills/lk-mdoc/SKILL.md) | 维护模块说明，按需扫描项目、整理根 `AGENTS.md` 或记录版本 |
+| [`lk-scheck`](skills/lk-scheck/SKILL.md) | 主动调用，复盘聊天或对照测试技能触发、验收和 Token 用量 |
+
+## 跨 Agent 安装与调用
+
+从 `skills/` 复制所需的完整技能目录到客户端的项目技能目录。[各客户端的目录、调用示例和手动触发方式](docs/agent-compatibility.md)
 
 ## 在 Codex 中安装
 
@@ -33,7 +37,7 @@ $skill-installer 安装 Kforward/skills 的 skills/lk-mdoc，首装成功后执�
 
 ## 随项目使用
 
-[下载 ZIP](https://github.com/Kforward/skills/archive/refs/heads/main.zip) 后，将 `skills/` 下需要的技能目录复制到目标仓库的 `.agents/skills/`。
+[下载 ZIP](https://github.com/Kforward/skills/archive/refs/heads/main.zip) 后，将 `skills/` 下需要的目录复制到[对应客户端的项目技能目录](docs/agent-compatibility.md)。
 
 ### 将模块说明纳入交付
 
@@ -46,7 +50,7 @@ $skill-installer 安装 Kforward/skills 的 skills/lk-mdoc，首装成功后执�
 
 ### 主动维护项目说明
 
-在目标项目的 Codex 聊天中使用以下指令。
+以下示例采用 Codex 的 `$` 调用方式。其他客户端使用[相同名称和参数](docs/agent-compatibility.md)。
 
 | 指令 | 作用 |
 | --- | --- |
@@ -59,18 +63,19 @@ $skill-installer 安装 Kforward/skills 的 skills/lk-mdoc，首装成功后执�
 | `$lk-mdoc v` | 主动记录当前分支的已提交快照并更新总览 |
 | `$lk-mdoc v v0.0.1` | 记录指定的 Git 标签、分支或提交 |
 
-版本记录和总览位于目标项目的 `docs/version-docs-file/`。说「刷新版本索引」可单独维护总览。对比历史分支时，`$lk-trace` 按需查版本记录并用 Git 核实。
+版本记录和总览位于目标项目的 `docs/version-docs-file/`。说「刷新版本索引」可单独维护总览。对比历史分支时，`lk-trace` 按需查版本记录并用 Git 核实。
 
 ### 主动复盘与评测 Skills
 
 | 指令 | 作用 |
 | --- | --- |
-| `$lk-scheck` | 检查最近 3 条相关开发聊天 |
+| `$lk-scheck` | 按当前 Agent 可读取的范围检查最近 3 条相关开发聊天 |
 | `$lk-scheck r 5` | 检查最近 5 条相关开发聊天 |
-| `$lk-scheck t "聊天标题一" "聊天标题二"` | 检查指定聊天，也可传链接或 ID |
-| `$lk-scheck e "baseline.jsonl" "candidate.jsonl"` | 对照同一任务的基线和候选日志 |
+| `$lk-scheck t "聊天标题一" "聊天标题二"` | 检查指定聊天，也可传链接、ID 或提供对话片段 |
+| `$lk-scheck e "baseline.jsonl" "candidate.jsonl"` | 对照同一任务的两份 Codex 日志 |
+| `lk-scheck e "baseline.json" "candidate.json"` | 对照同一 Agent 的两份用量摘要 |
 
-评测结果包含可核实的技能触发、任务验收和 Token 用量。需要生成日志时，可主动说「`$lk-scheck e`，用 `<基线 Git 引用>` 和当前版本对照跑 `<同一个任务>`」。运行条件、样本和复跑命令见[技能对照评测](skills/lk-scheck/references/evaluation.md)。
+评测结果包含可核实的技能触发、任务验收和 Token 用量。需要生成日志时，可主动指定基线 Git 引用、候选版本和同一个任务。运行条件、样本和复跑命令见[技能对照评测](skills/lk-scheck/references/evaluation.md)。
 
 ## 维护与自检
 

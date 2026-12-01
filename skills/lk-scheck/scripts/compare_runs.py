@@ -1,4 +1,4 @@
-"""Compare reported usage for two independent Codex JSONL runs."""
+"""Compare measured usage from Codex JSONL or portable JSON summaries."""
 
 import argparse
 import json
@@ -7,9 +7,18 @@ import sys
 from pathlib import Path
 
 
-def read_metrics(path, elapsed_seconds):
-    usage = None
+def read_usage(path):
     with path.open(encoding="utf-8-sig") as log:
+        if path.suffix.lower() == ".json":
+            try:
+                summary = json.load(log)
+            except ValueError:
+                raise ValueError(f"{path}: invalid JSON usage summary") from None
+            if not isinstance(summary, dict):
+                raise ValueError(f"{path}: expected a JSON usage object")
+            return summary
+
+        usage = None
         for line_number, line in enumerate(log, 1):
             if not line.strip():
                 continue
@@ -30,11 +39,15 @@ def read_metrics(path, elapsed_seconds):
 
     if usage is None:
         raise ValueError(f"{path}: no completed turn with usage")
+    return usage
 
+
+def read_metrics(path, elapsed_seconds):
+    usage = read_usage(path)
     metrics = {}
     for field in ("input_tokens", "output_tokens", "cached_input_tokens"):
         value = usage.get(field)
-        if field == "cached_input_tokens" and field not in usage:
+        if field == "cached_input_tokens" and value is None:
             metrics[field] = None
         elif type(value) is int and value >= 0:
             metrics[field] = value
