@@ -24,3 +24,7 @@
 `lk-mdoc a` 维护共享的根 `AGENTS.md`。团队需要在 Claude Code 中加载同一份规则时，可在根 `CLAUDE.md` 引用 `@AGENTS.md`。Gemini CLI 可将 `AGENTS.md` 加入现有 `context.fileName` 配置。[Claude Code 导入规则](https://code.claude.com/docs/en/memory#import-additional-files) · [Gemini CLI 项目上下文](https://geminicli.com/docs/cli/gemini-md/)
 
 脚本按技能指引调用本机 Python 和现有命令。`lk-scheck e` 可读取 Codex JSONL，或读取其他 Agent 整理出的用量 JSON。对照时沿用同一客户端和模型的测量口径。
+
+## Codex 图标
+
+每个技能通过 `agents/openai.yaml` 的 `interface.icon_small` 和 `interface.icon_large` 指向 `assets/icon.svg`。路径从技能目录起算，两个尺寸可共用同一份 SVG。复制完整技能目录时会一并带上这些界面资源。[Codex 界面配置](https://learn.chatgpt.com/docs/build-skills#optional-metadata)

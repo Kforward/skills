@@ -70,6 +70,27 @@ class SkillPackageTests(unittest.TestCase):
         self.assertIsNotNone(policy, "Expected a top-level policy block")
         self.assertRegex(policy[1], r"(?m)^[ \t]+allow_implicit_invocation:[ \t]+false[ \t]*$")
 
+    def test_skill_icons_resolve_to_distinct_packaged_assets(self):
+        small_icons = set()
+        for manifest in sorted(SKILLS.glob("*/SKILL.md")):
+            skill = manifest.parent
+            config = (skill / "agents" / "openai.yaml").read_text(encoding="utf-8")
+            interface = re.search(r"(?m)^interface:[ \t]*\n((?:[ \t]+[^\n]*\n?)*)", config)
+            self.assertIsNotNone(interface, skill.name)
+            for field in ("icon_small", "icon_large"):
+                with self.subTest(skill=skill.name, field=field):
+                    icon = re.search(rf'(?m)^  {field}:[ \t]+"([^"\n]+)"$', interface[1])
+                    self.assertIsNotNone(icon)
+                    relative = Path(icon[1])
+                    self.assertFalse(relative.is_absolute())
+                    asset = (skill / relative).resolve()
+                    self.assertIn((skill / "assets").resolve(), asset.parents)
+                    self.assertTrue(asset.is_file())
+                    if field == "icon_small":
+                        content = asset.read_bytes()
+                        self.assertNotIn(content, small_icons)
+                        small_icons.add(content)
+
 
 class CaptureCommandTests(unittest.TestCase):
     def capture(self, child_code, expected_exit):

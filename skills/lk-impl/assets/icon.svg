@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Implement</title>
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#2857ca"/>
+  <path d="m25 22-10 10 10 10m14-20 10 10-10 10M32 27v10m-5-5h10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
