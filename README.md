@@ -9,7 +9,7 @@
 | [`$debug`](skills/debug/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`$review`](skills/review/SKILL.md) | 审查工作区差异、提交或 PR |
 | [`$mdoc`](skills/mdoc/SKILL.md) | 维护模块说明，按需扫描项目、整理根 `AGENTS.md` 或记录版本 |
-| [`$scheck`](skills/scheck/SKILL.md) | 主动调用，按最近或指定聊天核验和优化已有 Skills |
+| [`$scheck`](skills/scheck/SKILL.md) | 主动调用，复盘聊天或对照测试技能触发、验收和 Token 用量 |
 
 ## 在 Codex 中安装
 
@@ -61,13 +61,16 @@ $skill-installer 安装 Kforward/skills 的 skills/mdoc，首装成功后执行�
 
 版本记录和总览位于目标项目的 `docs/version-docs-file/`。说「刷新版本索引」可单独维护总览。对比历史分支时，`$trace` 按需查版本记录并用 Git 核实。
 
-### 复盘 Skills
+### 主动复盘与评测 Skills
 
 | 指令 | 作用 |
 | --- | --- |
 | `$scheck` | 检查最近 3 条相关开发聊天 |
 | `$scheck r 5` | 检查最近 5 条相关开发聊天 |
 | `$scheck t "聊天标题一" "聊天标题二"` | 检查指定聊天，也可传链接或 ID |
+| `$scheck e "baseline.jsonl" "candidate.jsonl"` | 对照同一任务的基线和候选日志 |
+
+评测结果包含可核实的技能触发、任务验收和 Token 用量。需要生成日志时，可主动说「`$scheck e`，用 `<基线 Git 引用>` 和当前版本对照跑 `<同一个任务>`」。运行条件、样本和复跑命令见[技能对照评测](skills/scheck/references/evaluation.md)。
 
 ## 维护与自检
 

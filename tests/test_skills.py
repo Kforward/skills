@@ -1,6 +1,7 @@
-"""Verify the repository's skill manifests, links, and log capture behavior."""
+"""Verify skill packages and their local log tools."""
 
 from pathlib import Path
+import json
 import re
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 CAPTURE_SCRIPT = SKILLS / "debug" / "scripts" / "capture_command.py"
+COMPARE_SCRIPT = SKILLS / "scheck" / "scripts" / "compare_runs.py"
 LOCAL_LINK = re.compile(r"\]\(([^)\n]+)\)")
 
 
@@ -130,3 +132,40 @@ class CaptureCommandTests(unittest.TestCase):
         self.assertNotIn("\x1b", "\n".join(excerpts))
         self.assertTrue(raw.startswith(b"\x1b[31m"))
         self.assertIn(b"\xff", raw)
+
+
+class CompareRunsTests(unittest.TestCase):
+    def compare(self, baseline, candidate, *options):
+        with tempfile.TemporaryDirectory() as directory:
+            logs = [Path(directory) / "baseline.jsonl", Path(directory) / "candidate.jsonl"]
+            for path, events in zip(logs, (baseline, candidate)):
+                path.write_text("\n".join(json.dumps(event) for event in events), encoding="utf-8-sig")
+            return subprocess.run(
+                [sys.executable, "-B", "-X", "utf8", str(COMPARE_SCRIPT), *map(str, logs), *options],
+                capture_output=True,
+                encoding="utf-8",
+            )
+
+    def test_compares_usage_without_reprinting_log(self):
+        baseline = [
+            {"type": "item.completed", "item": {"text": "private transcript marker"}},
+            {"type": "turn.completed", "usage": {"input_tokens": 160, "output_tokens": 40, "cached_input_tokens": 80}},
+        ]
+        candidate = [{"type": "turn.completed", "usage": {"input_tokens": 120, "output_tokens": 30}}]
+        result = self.compare(baseline, candidate, "--baseline-seconds", "12.5", "--candidate-seconds", "10")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("private transcript marker", result.stdout)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["baseline"]["total_tokens"], 200)
+        self.assertEqual(report["candidate"]["total_tokens"], 150)
+        self.assertIsNone(report["delta"]["cached_input_tokens"])
+        self.assertEqual(report["delta"]["total_tokens"], -50)
+        self.assertEqual(report["delta"]["elapsed_seconds"], -2.5)
+
+    def test_rejects_runs_without_one_usable_completion(self):
+        good = {"type": "turn.completed", "usage": {"input_tokens": 70, "output_tokens": 18}}
+        for events in ([], [{"type": "turn.failed"}], [good, good], [{"type": "turn.completed", "usage": {}}]):
+            with self.subTest(events=events):
+                result = self.compare([good], events)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertEqual(result.stdout, "")
