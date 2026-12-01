@@ -1,0 +1,125 @@
+"""Verify the repository's skill manifests, links, and log capture behavior."""
+
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from urllib.parse import unquote
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+CAPTURE_SCRIPT = SKILLS / "debug" / "scripts" / "capture_command.py"
+LOCAL_LINK = re.compile(r"\]\(([^)\n]+)\)")
+
+
+class SkillPackageTests(unittest.TestCase):
+    def test_skill_names_and_descriptions(self):
+        manifests = sorted(SKILLS.glob("*/SKILL.md"))
+        self.assertTrue(manifests, "Expected at least one skill directory")
+        for manifest in manifests:
+            skill = manifest.parent
+            with self.subTest(skill=skill.name):
+                source = manifest.read_text(encoding="utf-8")
+                sections = source.split("---\n", 2)
+                self.assertEqual(len(sections), 3, "Expected YAML frontmatter")
+                self.assertEqual(sections[0], "", "Frontmatter must start the file")
+                fields = {}
+                for line in sections[1].splitlines():
+                    key, separator, value = line.partition(":")
+                    if separator and key in {"name", "description"}:
+                        self.assertNotIn(key, fields, f"Duplicate field: {key}")
+                        fields[key] = value.strip().strip("\"'")
+                self.assertRegex(skill.name, r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+                self.assertEqual(fields.get("name"), skill.name)
+                self.assertTrue(fields.get("description"), "Missing description")
+
+    def test_readme_installs_each_skill_once(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        commands = [line for line in readme.splitlines() if line.startswith("$skill-installer ")]
+        self.assertEqual(len(commands), 1)
+        install_names = re.findall(r"\bskills/([a-z0-9-]+)", commands[0])
+        discovered = [path.parent.name for path in SKILLS.glob("*/SKILL.md")]
+        self.assertCountEqual(install_names, discovered)
+
+    def test_local_document_links_resolve(self):
+        documents = [ROOT / "AGENTS.md", ROOT / "README.md", *SKILLS.rglob("*.md")]
+        for document in documents:
+            source = document.read_text(encoding="utf-8")
+            for link in LOCAL_LINK.findall(source):
+                target = unquote(link.strip().strip("<>").partition("#")[0])
+                if not target or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+                    continue
+                with self.subTest(document=document.relative_to(ROOT), link=link):
+                    self.assertTrue((document.parent / target).exists())
+
+    def test_scheck_is_explicit_only(self):
+        config = (SKILLS / "scheck" / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        policy = re.search(r"(?m)^policy:[ \t]*\n((?:[ \t]+[^\n]*\n?)*)", config)
+        self.assertIsNotNone(policy, "Expected a top-level policy block")
+        self.assertRegex(policy[1], r"(?m)^[ \t]+allow_implicit_invocation:[ \t]+false[ \t]*$")
+
+
+class CaptureCommandTests(unittest.TestCase):
+    def capture(self, child_code, expected_exit):
+        with tempfile.TemporaryDirectory() as log_directory:
+            # Confine raw logs to this test's temporary directory.
+            launch = (
+                "import runpy, sys, tempfile; tempfile.tempdir = sys.argv.pop(1); "
+                "runpy.run_path(sys.argv.pop(1), run_name='__main__')"
+            )
+            result = subprocess.run(
+                [
+                    sys.executable, "-B", "-X", "utf8", "-c", launch, log_directory,
+                    str(CAPTURE_SCRIPT), "--", sys.executable, "-u", "-c", child_code,
+                ],
+                capture_output=True,
+                encoding="utf-8",
+                timeout=20,
+            )
+            self.assertEqual(result.returncode, expected_exit, result.stderr)
+            summary = result.stdout.splitlines()
+            self.assertGreaterEqual(len(summary), 2, result.stdout)
+            self.assertTrue(summary[0].startswith("log="), result.stdout)
+            self.assertEqual(summary[1], f"exit={expected_exit}")
+            log = Path(summary[0][len("log="):]).resolve()
+            self.assertEqual(log.parent, Path(log_directory).resolve())
+            return summary[2:], log.read_bytes()
+
+    def test_success_keeps_full_output_in_log(self):
+        excerpts, raw = self.capture(
+            "import sys; print('build line\\n' * 2000); print('warning', file=sys.stderr)", 0
+        )
+        self.assertEqual(excerpts, [])
+        self.assertEqual(raw.count(b"build line"), 2000)
+        self.assertIn(b"warning", raw)
+
+    def test_failure_keeps_exit_code_first_error_and_tail(self):
+        excerpts, raw = self.capture(
+            "import sys\n"
+            "for n in range(12): print(f'build phase {n}')\n"
+            "print('error TS2322: bad field', file=sys.stderr)\n"
+            "for n in range(100): print(f'diagnostic noise {n}')\n"
+            "print('Build stopped.')\n"
+            "raise SystemExit(23)\n",
+            23,
+        )
+        self.assertIn("13: error TS2322: bad field", excerpts)
+        self.assertIn("114: Build stopped.", excerpts)
+        self.assertLessEqual(len(excerpts), 7)
+        self.assertEqual(raw.count(b"diagnostic noise"), 100)
+
+    def test_failure_clips_long_lines_and_keeps_raw_bytes(self):
+        excerpts, raw = self.capture(
+            "import sys; sys.stdout.buffer.write(b'\\x1b[31mRuntimeError: failed ' "
+            "+ b'x' * 20000 + b'\\xff\\nnext line\\n'); raise SystemExit(7)",
+            7,
+        )
+        self.assertIn("RuntimeError: failed", excerpts[0])
+        self.assertIn("2: next line", excerpts)
+        self.assertLess(sum(map(len, excerpts)), 400)
+        self.assertNotIn("\x1b", "\n".join(excerpts))
+        self.assertTrue(raw.startswith(b"\x1b[31m"))
+        self.assertIn(b"\xff", raw)

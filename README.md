@@ -55,3 +55,11 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace、ski
 | `$scheck` | 检查最近 3 条相关开发聊天 |
 | `$scheck r 5` | 检查最近 5 条相关开发聊天 |
 | `$scheck t "聊天标题一" "聊天标题二"` | 检查指定聊天，也可传链接或 ID |
+
+## 维护与自检
+
+换设备后可克隆仓库，在根目录按 [AGENTS.md](AGENTS.md) 继续维护。使用 Python 3.8 或更新版本运行自检。
+
+```powershell
+python -B -X utf8 -m unittest discover -s tests -v
+```
