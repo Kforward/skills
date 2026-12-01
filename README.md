@@ -5,7 +5,7 @@
 | 技能 | 适用场景 |
 | --- | --- |
 | [`trace-flow`](skills/trace-flow/SKILL.md) | 只读追踪现有业务链路、共享调用范围和版本取值差异 |
-| [`implement-change`](skills/implement-change/SKILL.md) | 技术方案，以及涉及多个模块、共享契约或存量数据的改动 |
+| [`implement-change`](skills/implement-change/SKILL.md) | 技术方案、业务逻辑和组件变更。优先复用现有实现，提取真实重复逻辑 |
 | [`diagnose-failure`](skills/diagnose-failure/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`review-change`](skills/review-change/SKILL.md) | 审查工作区差异、提交或 PR |
 
