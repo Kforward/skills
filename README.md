@@ -51,7 +51,7 @@ $skill-installer 安装 Kforward/skills 的 skills/mdoc，首装成功后执行�
 | 指令 | 作用 |
 | --- | --- |
 | `$mdoc` | 维护本次涉及的模块 |
-| `$mdoc a` | 主动创建或整理当前项目根目录的 `AGENTS.md` |
+| `$mdoc a` | 创建或核查根 `AGENTS.md`。已有文件仅在确有缺口或约定变化时更新 |
 | `$mdoc s` | 扫描当前项目并生成或完善说明 |
 | `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
 | `$mdoc p` | 只盘点当前项目的说明缺口 |
