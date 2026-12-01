@@ -1,5 +1,5 @@
 ---
-name: trace
+name: lk-trace
 description: 只读梳理业务链路、共享调用范围和字段取值，或比较历史分支与版本行为。
 ---
 

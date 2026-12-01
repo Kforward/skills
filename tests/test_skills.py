@@ -12,8 +12,8 @@ from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
-CAPTURE_SCRIPT = SKILLS / "debug" / "scripts" / "capture_command.py"
-COMPARE_SCRIPT = SKILLS / "scheck" / "scripts" / "compare_runs.py"
+CAPTURE_SCRIPT = SKILLS / "lk-debug" / "scripts" / "capture_command.py"
+COMPARE_SCRIPT = SKILLS / "lk-scheck" / "scripts" / "compare_runs.py"
 LOCAL_LINK = re.compile(r"\]\(([^)\n]+)\)")
 
 
@@ -34,7 +34,7 @@ class SkillPackageTests(unittest.TestCase):
                     if separator and key in {"name", "description"}:
                         self.assertNotIn(key, fields, f"Duplicate field: {key}")
                         fields[key] = value.strip().strip("\"'")
-                self.assertRegex(skill.name, r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+                self.assertRegex(skill.name, r"^lk-[a-z0-9]+(?:-[a-z0-9]+)*$")
                 self.assertEqual(fields.get("name"), skill.name)
                 self.assertTrue(fields.get("description"), "Missing description")
 
@@ -65,7 +65,7 @@ class SkillPackageTests(unittest.TestCase):
                     self.assertTrue((document.parent / target).exists())
 
     def test_scheck_is_explicit_only(self):
-        config = (SKILLS / "scheck" / "agents" / "openai.yaml").read_text(encoding="utf-8")
+        config = (SKILLS / "lk-scheck" / "agents" / "openai.yaml").read_text(encoding="utf-8")
         policy = re.search(r"(?m)^policy:[ \t]*\n((?:[ \t]+[^\n]*\n?)*)", config)
         self.assertIsNotNone(policy, "Expected a top-level policy block")
         self.assertRegex(policy[1], r"(?m)^[ \t]+allow_implicit_invocation:[ \t]+false[ \t]*$")

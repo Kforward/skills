@@ -1,5 +1,5 @@
 ---
-name: mdoc
+name: lk-mdoc
 description: 维护组件、工具和业务模块的 Agent 说明，按需扫描项目、整理根 AGENTS.md 或记录分支版本。
 ---
 

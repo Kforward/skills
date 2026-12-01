@@ -1,5 +1,5 @@
 ---
-name: scheck
+name: lk-scheck
 description: 用户主动调用时，复盘聊天或对照运行记录，核验 Skills 的触发、执行结果和 Token 开销。
 ---
 
