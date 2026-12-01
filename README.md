@@ -1,6 +1,6 @@
 # 企业开发 Skills
 
-五份精简的 Agent Skills，覆盖现状追踪、技术方案与实施、复杂故障定位、变更审查和模块说明维护。按任务选用，后续阶段可以复用链路证据和验证结果。
+六份精简的 Agent Skills，覆盖现状追踪、技术方案与实施、复杂故障定位、变更审查、模块说明维护和技能复盘。按任务选用，后续阶段可以复用链路证据和验证结果。
 
 | 技能 | 适用场景 |
 | --- | --- |
@@ -9,16 +9,17 @@
 | [`diagnose-failure`](skills/diagnose-failure/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`review-change`](skills/review-change/SKILL.md) | 审查工作区差异、提交或 PR |
 | [`mdoc`](skills/mdoc/SKILL.md) | 随变更维护 Agent 说明，或按需扫描既有项目并建档 |
+| [`scheck`](skills/scheck/SKILL.md) | 主动调用，按最近或指定聊天核验和优化已有 Skills |
 
 ## 在 Codex 中安装
 
-在 Codex 中发送以下消息，一次安装五份技能。
+在 Codex 中发送以下消息，一次安装六份技能。
 
 ```text
-$skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow、skills/implement-change、skills/diagnose-failure、skills/review-change 和 skills/mdoc。
+$skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow、skills/implement-change、skills/diagnose-failure、skills/review-change、skills/mdoc 和 skills/scheck。
 ```
 
-安装后可用 `$trace-flow`、`$implement-change`、`$diagnose-failure`、`$review-change` 或 `$mdoc` 显式调用。升级时将项目指令中的 `maintain-module-guides` 改为 `mdoc`。
+安装后可用 `$trace-flow`、`$implement-change`、`$diagnose-failure`、`$review-change`、`$mdoc` 或 `$scheck` 显式调用。升级时将项目指令中的 `maintain-module-guides` 改为 `mdoc`。
 
 遇到长构建或测试输出时，`diagnose-failure` 可按需使用[本地日志捕获](skills/diagnose-failure/references/large-output.md)。原始输出留在临时文件，工具只返回退出码和有限的失败片段。
 
@@ -46,3 +47,11 @@ $skill-installer 请从 Kforward/skills 的 main 分支安装 skills/trace-flow�
 | `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
 | `$mdoc p` | 只盘点当前项目的说明缺口 |
 | `$mdoc p src/services` | 只盘点指定目录的说明缺口 |
+
+### 复盘 Skills
+
+| 指令 | 作用 |
+| --- | --- |
+| `$scheck` | 检查最近 3 条相关开发聊天 |
+| `$scheck r 5` | 检查最近 5 条相关开发聊天 |
+| `$scheck t "聊天标题一" "聊天标题二"` | 检查指定聊天，也可传链接或 ID |
