@@ -4,11 +4,11 @@
 
 | 指令 | 适用场景 |
 | --- | --- |
-| [`$trace`](skills/trace/SKILL.md) | 只读追踪现有业务链路、共享调用范围和版本取值差异 |
+| [`$trace`](skills/trace/SKILL.md) | 只读追踪业务链路、共享调用与字段取值，按需对比历史分支和版本 |
 | [`$impl`](skills/impl/SKILL.md) | 技术方案、业务逻辑和组件变更。查找可复用实现，按现有结构放置代码 |
 | [`$debug`](skills/debug/SKILL.md) | 复杂回归、间歇故障、跨层异常或原因未明的 CI 失败 |
 | [`$review`](skills/review/SKILL.md) | 审查工作区差异、提交或 PR |
-| [`$mdoc`](skills/mdoc/SKILL.md) | 维护模块说明、按需扫描项目或整理根目录 `AGENTS.md` |
+| [`$mdoc`](skills/mdoc/SKILL.md) | 维护模块说明，按需扫描项目、整理根 `AGENTS.md` 或记录版本 |
 | [`$scheck`](skills/scheck/SKILL.md) | 主动调用，按最近或指定聊天核验和优化已有 Skills |
 
 ## 在 Codex 中安装
@@ -56,6 +56,10 @@ $skill-installer 安装 Kforward/skills 的 skills/mdoc，首装成功后执行�
 | `$mdoc s src/services` | 只扫描指定目录并生成或完善说明 |
 | `$mdoc p` | 只盘点当前项目的说明缺口 |
 | `$mdoc p src/services` | 只盘点指定目录的说明缺口 |
+| `$mdoc v` | 主动记录当前分支的已提交快照并更新总览 |
+| `$mdoc v v0.0.1` | 记录指定的 Git 标签、分支或提交 |
+
+版本记录和总览位于目标项目的 `docs/version-docs-file/`。说「刷新版本索引」可单独维护总览。对比历史分支时，`$trace` 按需查版本记录并用 Git 核实。
 
 ### 复盘 Skills
 
